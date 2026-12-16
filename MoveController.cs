@@ -422,6 +422,7 @@ namespace CNC3
 
         public void UpdateActSeqNo(int seqNo_, int lastSentSeqNo_)
         {
+            int prevSeqNo = actSeqNo;
             actSeqNo = seqNo_;
             if (state == State_et.Starting)
             {
@@ -491,6 +492,7 @@ namespace CNC3
                     }
                     else
                     {
+                        ErrorCallback("FlushSendQueue 1\n");
                         txQueue.FlushSendQueue();
                         break;
                     }
@@ -508,6 +510,11 @@ namespace CNC3
                     {
                         ErrorCallback("PIPELINE ERROR 3 \n");
                     }
+                }
+                else if(prevSeqNo != actSeqNo )
+                {
+                    ErrorCallback("FlushSendQueue 2\n");
+                    txQueue.FlushSendQueue();                    
                 }
                 else
                 {
