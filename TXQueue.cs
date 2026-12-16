@@ -29,7 +29,7 @@ namespace CNC3
             if(txMsg != null && txMsgCnt > 0)
             {
 
-                ErrorCallback("Send " + txMsgCnt.ToString() + "messages\n");
+                //ErrorCallback("Send " + txMsgCnt.ToString() + "messages\n");
                 txMsg.words = 1 + 20 * txMsgCnt;
                 txMsg.data[0] = txMsgCnt;
                 conn.SendAndReceiveUdp(txMsg);
@@ -105,7 +105,7 @@ namespace CNC3
 
             }
 
-            ErrorCallback("Queued seqNo =  " + moveData.seqNo.ToString() + "\n");
+            //ErrorCallback("Queued seqNo =  " + moveData.seqNo.ToString() + "\n");
 
 
 
@@ -134,7 +134,7 @@ namespace CNC3
             txMsg.data[offset + 9] = moveData.endPoint.a;
             txMsg.data[offset + 10] = ignoreLimiters ? 1 : 0;
 
-            ErrorCallback("SEND Line: (" + txMsg.data[offset + 6].ToString() + "," + txMsg.data[offset + 7].ToString() + "," + txMsg.data[offset + 8].ToString() + "," + txMsg.data[offset + 9].ToString() + "\n");
+            //ErrorCallback("SEND Line: (" + txMsg.data[offset + 6].ToString() + "," + txMsg.data[offset + 7].ToString() + "," + txMsg.data[offset + 8].ToString() + "," + txMsg.data[offset + 9].ToString() + "\n");
             //ErrorCallback("vs=" + txMsg.data[offset + 2].ToString() + " ve=" + txMsg.data[offset + 3].ToString() + " vMax=" + txMsg.data[offset + 4].ToString() + " aMax=" + txMsg.data[offset + 5].ToString() + " SEQ= " + txMsg.data[offset + 1].ToString() + "\n");
         }
 

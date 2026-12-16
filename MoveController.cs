@@ -331,95 +331,6 @@ namespace CNC3
             realPos = realPos_;
         }
 
-
-        void FillPipeline()
-        {
-            while (actSeqNo + Constants.MOVE_BUFFOR_LENGTH > sentSeqNo)
-            {
-
-                MoveData moveData = pipelineUnit.GetMove(false);
-                if (moveData != null)
-                {
-                    txQueue.QueueMessage(moveData);
-                    sentSeqNo = moveData.seqNo;
-                    if (moveData.orderCode == MoveData.orderCode_et.STOP)
-                    {
-                        SetState(State_et.Finishing);
-                    }
-                    if (moveData.orderCode == MoveData.orderCode_et.PAUSE)
-                    {
-                        SetState(State_et.Paused);
-                        break;
-                    }
-                    if (moveData.orderCode == MoveData.orderCode_et.PROBE)
-                    {
-                        SetState(State_et.Probing);
-                        break;
-                    }
-
-                }
-                else
-                {
-                    txQueue.FlushSendQueue();
-                    break;
-                }
-
-            }
-
-            int i = 0;
-            do
-            {
-                MoveData moveData = pipelineUnit.GetMove(false);
-
-                if (moveData == null)
-                {
-                    txQueue.FlushSendQueue();
-                    if (i == 0)
-                    {
-                        SetState(State_et.Idle);
-                    }
-                    else
-                    {
-                        break;
-                    }
-                }
-                else
-                {
-                    i++;
-                    txQueue.QueueMessage(moveData);
-                    sentSeqNo = moveData.seqNo;
-
-                    if (moveData.orderCode == MoveData.orderCode_et.STOP)
-                    {
-                        SetState(State_et.Finishing);
-                        break;
-                    }
-                    else if (moveData.orderCode == MoveData.orderCode_et.PAUSE)
-                    {
-                        State_et stateTmp = state;
-                        SetState(State_et.Paused);
-                        if (WaitForContinue() == false)
-                        {
-                            SetState(State_et.Idle);
-                            return;
-                        }
-                        else
-                        {
-                            SetState(stateTmp);
-                        }
-                        break;
-                    }
-                    if (moveData.orderCode == MoveData.orderCode_et.PROBE)
-                    {
-                        SetState(State_et.Probing);
-                        break;
-                    }
-
-                }
-            }
-            while (i < Constants.MOVE_BUFFOR_LENGTH);
-        }
-
         public void UpdateActSeqNo(int seqNo_, int lastSentSeqNo_)
         {
             int prevSeqNo = actSeqNo;
@@ -492,7 +403,6 @@ namespace CNC3
                     }
                     else
                     {
-                        ErrorCallback("FlushSendQueue 1\n");
                         txQueue.FlushSendQueue();
                         break;
                     }
@@ -512,8 +422,7 @@ namespace CNC3
                     }
                 }
                 else if(prevSeqNo != actSeqNo )
-                {
-                    ErrorCallback("FlushSendQueue 2\n");
+                {                    
                     txQueue.FlushSendQueue();                    
                 }
                 else
